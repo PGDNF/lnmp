@@ -61,6 +61,13 @@ Install_Redis()
         fi
     fi
 
+    # redis 装在 /usr/local/redis，软链到 /usr/local/bin 方便直接使用 redis-cli
+    for bin in redis-server redis-cli redis-benchmark redis-sentinel; do
+        if [ -s "/usr/local/redis/bin/${bin}" ] && [ ! -e "/usr/local/bin/${bin}" ]; then
+            ln -sf "/usr/local/redis/bin/${bin}" "/usr/local/bin/${bin}"
+        fi
+    done
+
     if [ -s ${PHPRedis_Ver} ]; then
         rm -rf ${PHPRedis_Ver}
     fi
@@ -71,6 +78,9 @@ Install_Redis()
     elif echo "${Cur_PHP_Version}" | grep -Eqi '^5.[3456].';then
         Download_Files https://pecl.php.net/get/redis-4.3.0.tgz redis-4.3.0.tgz
         Tar_Cd redis-4.3.0.tgz redis-4.3.0
+    elif echo "${Cur_PHP_Version}" | grep -Eqi '^7.0.';then
+        Download_Files https://pecl.php.net/get/redis-5.3.7.tgz redis-5.3.7.tgz
+        Tar_Cd redis-5.3.7.tgz redis-5.3.7
     else
         Download_Files https://pecl.php.net/get/${PHPRedis_Ver}.tgz ${PHPRedis_Ver}.tgz
         Tar_Cd ${PHPRedis_Ver}.tgz ${PHPRedis_Ver}

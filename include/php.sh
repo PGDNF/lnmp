@@ -1444,14 +1444,14 @@ LNMP_PHP_Opt()
 Creat_PHP_Tools()
 {
     # 安全加固：不再向默认站点部署 phpinfo / p.php 探针，避免配置泄露与探测面
-    echo "Skip phpinfo/prober deployment for security."
+    # 也不再部署 lnmp 品牌首页（index.html / lnmp.gif）
+    echo "Skip phpinfo/prober and default index page deployment."
 
-    \cp ${cur_dir}/conf/index.html ${Default_Website_Dir}/index.html
-    \cp ${cur_dir}/conf/lnmp.gif ${Default_Website_Dir}/lnmp.gif
-
-    # 权限兜底：站点文件统一归 www，保证 nginx worker 可读
-    chown -R www:www ${Default_Website_Dir}
-    chmod -R u+rwX,go+rX ${Default_Website_Dir}
+    if [ ${PHPSelect} -ge 4 ]; then
+        echo "Copy Opcache Control Panel..."
+        \cp ${cur_dir}/conf/ocp.php ${Default_Website_Dir}/ocp.php
+        chmod 644 ${Default_Website_Dir}/ocp.php
+    fi
 
     if [ ${PHPSelect} -ge 4 ]; then
         echo "Copy Opcache Control Panel..."

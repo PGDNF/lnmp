@@ -796,6 +796,14 @@ Download_Files_From_Mirrors()
     local SHA256=$2
     shift 2
 
+    # 已存在但校验不符（上次下载中断留下的半截文件）时先删掉再重下
+    if [ -s "${FileName}" ] && [ -n "${SHA256}" ]; then
+        if [ "$(sha256sum "${FileName}" | awk '{print $1}')" != "${SHA256}" ]; then
+            echo "Notice: ${FileName} incomplete, redownload..."
+            rm -f "${FileName}"
+        fi
+    fi
+
     if [ -s "${FileName}" ]; then
         echo "${FileName} [found]"
     else

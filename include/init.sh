@@ -467,9 +467,6 @@ Check_Download()
     Echo_Blue "[+] Downloading files..."
     cd ${cur_dir}/src
     Download_Files https://ftp.gnu.org/gnu/libiconv/${Libiconv_Ver}.tar.gz ${Libiconv_Ver}.tar.gz
-    Download_Files https://sourceforge.net/projects/mcrypt/files/Libmcrypt/2.5.8/${LibMcrypt_Ver}.tar.gz ${LibMcrypt_Ver}.tar.gz
-    Download_Files https://sourceforge.net/projects/mcrypt/files/MCrypt/2.6.8/${Mcypt_Ver}.tar.gz ${Mcypt_Ver}.tar.gz
-    Download_Files https://sourceforge.net/projects/mhash/files/mhash/0.9.9.9/${Mhash_Ver}.tar.bz2 ${Mhash_Ver}.tar.bz2
     if [ "${Stack}" != "lamp" ]; then
         Download_Files https://nginx.org/download/${Nginx_Ver}.tar.gz ${Nginx_Ver}.tar.gz
     fi
@@ -581,53 +578,6 @@ Install_Libiconv()
     Make_Install
     cd ${cur_dir}/src/
     rm -rf ${cur_dir}/src/${Libiconv_Ver}
-}
-
-Install_Libmcrypt()
-{
-    Echo_Blue "[+] Installing ${LibMcrypt_Ver}"
-    Tar_Cd ${LibMcrypt_Ver}.tar.gz ${LibMcrypt_Ver}
-    patch -p1 < ${cur_dir}/src/patch/libmcrypt.patch
-    ./configure
-    Make_Install
-    /sbin/ldconfig
-    cd libltdl/
-    ./configure --enable-ltdl-install
-    Make_Install
-    ln -sf /usr/local/lib/libmcrypt.la /usr/lib/libmcrypt.la
-    ln -sf /usr/local/lib/libmcrypt.so /usr/lib/libmcrypt.so
-    ln -sf /usr/local/lib/libmcrypt.so.4 /usr/lib/libmcrypt.so.4
-    ln -sf /usr/local/lib/libmcrypt.so.4.4.8 /usr/lib/libmcrypt.so.4.4.8
-    ldconfig
-    cd ${cur_dir}/src/
-    rm -rf ${cur_dir}/src/${LibMcrypt_Ver}
-}
-
-Install_Mcrypt()
-{
-    Echo_Blue "[+] Installing ${Mcypt_Ver}"
-    Tar_Cd ${Mcypt_Ver}.tar.gz ${Mcypt_Ver}
-    ./configure
-    Make_Install
-    cd ${cur_dir}/src/
-    rm -rf ${cur_dir}/src/${Mcypt_Ver}
-}
-
-Install_Mhash()
-{
-    Echo_Blue "[+] Installing ${Mhash_Ver}"
-    Tar_Cd ${Mhash_Ver}.tar.bz2 ${Mhash_Ver}
-    patch -p1 < ${cur_dir}/src/patch/mhash.patch
-    ./configure
-    Make_Install
-    ln -sf /usr/local/lib/libmhash.a /usr/lib/libmhash.a
-    ln -sf /usr/local/lib/libmhash.la /usr/lib/libmhash.la
-    ln -sf /usr/local/lib/libmhash.so /usr/lib/libmhash.so
-    ln -sf /usr/local/lib/libmhash.so.2 /usr/lib/libmhash.so.2
-    ln -sf /usr/local/lib/libmhash.so.2.0.1 /usr/lib/libmhash.so.2.0.1
-    ldconfig
-    cd ${cur_dir}/src/
-    rm -rf ${cur_dir}/src/${Mhash_Ver}
 }
 
 Install_Freetype()

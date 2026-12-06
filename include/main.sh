@@ -788,9 +788,48 @@ Download_Files()
     fi
 }
 
-Tar_Cd()
+# 多镜像下载：参数1=文件名，参数2=SHA256（可为空），其余=候选 URL
+# 用于 savannah 这类会 302 到随机镜像、部分镜像不可达的下载源
+Download_Files_From_Mirrors()
 {
     local FileName=$1
+    local SHA256=$2
+    shift 2
+
+    if [ -s "${FileName}" ]; then
+        echo "${FileName} [found]"
+    else
+        local url
+        for url in "$@"; do
+            echo "Notice: ${FileName} not found!!!download now from ${url}"
+            wget -c --progress=dot -e dotbytes=20M --prefer-family=IPv4 --tries=2 --timeout=20 "${url}" || true
+            if [ -s "${FileName}" ]; then
+                break
+            fi
+        done
+    fi
+
+    if [ ! -s "${FileName}" ]; then
+        echo "Error: download failed: ${FileName}"
+        exit 1
+    fi
+
+    if [ -n "${SHA256}" ]; then
+        local Actual_SHA256
+        Actual_SHA256=$(sha256sum "${FileName}" | awk '{print $1}')
+        if [ "${Actual_SHA256}" != "${SHA256}" ]; then
+            echo "Error: SHA256 mismatch for ${FileName}"
+            echo "  expected: ${SHA256}"
+            echo "  actual:   ${Actual_SHA256}"
+            rm -f "${FileName}"
+            exit 1
+        fi
+        echo "${FileName} [sha256 verified]"
+    fi
+}
+
+Tar_Cd()
+{    local FileName=$1
     local DirName=$2
     local extension=${FileName##*.}
     cd ${cur_dir}/src

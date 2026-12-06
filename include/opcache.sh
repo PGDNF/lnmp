@@ -29,6 +29,12 @@ Install_Opcache()
 
     Addons_Get_PHP_Ext_Dir
     zend_ext="${zend_ext_dir}opcache.so"
+
+    # PHP 8.x 的 --enable-opcache 会把 opcache 静态编进 php，此时不存在 opcache.so
+    if ${PHP_Path}/bin/php -m 2>/dev/null | grep -qi 'Zend OPcache'; then
+        Opcache_Static="y"
+        echo "Opcache is built statically into PHP, skip zend_extension."
+    fi
     if echo "${Cur_PHP_Version}" | grep -Eqi '^5.[234].'; then
         if [ -s "${zend_ext}" ]; then
             rm -f "${zend_ext}"
@@ -61,7 +67,21 @@ opcache.fast_shutdown=1
 opcache.enable_cli=1
 EOF
     elif echo "${Cur_PHP_Version}" | grep -Eqi '^8.'; then
-        cat >${PHP_Path}/conf.d/004-opcache.ini<<EOF
+        if [ "${Opcache_Static:-}" = "y" ]; then
+            cat >${PHP_Path}/conf.d/004-opcache.ini<<EOF
+[Zend Opcache]
+opcache.memory_consumption=128
+opcache.interned_strings_buffer=8
+opcache.max_accelerated_files=4000
+opcache.revalidate_freq=60
+opcache.fast_shutdown=1
+opcache.enable_cli=1
+
+opcache.jit = 1255
+opcache.jit_buffer_size = 64M
+EOF
+        else
+            cat >${PHP_Path}/conf.d/004-opcache.ini<<EOF
 [Zend Opcache]
 zend_extension="opcache.so"
 opcache.memory_consumption=128
@@ -74,6 +94,7 @@ opcache.enable_cli=1
 opcache.jit = 1255
 opcache.jit_buffer_size = 64M
 EOF
+        fi
 
     else
         echo "Error: can't get php version!"
@@ -85,7 +106,7 @@ EOF
     echo "Copy Opcache Control Panel..."
     \cp ${cur_dir}/conf/ocp.php ${Default_Website_Dir}/ocp.php
     Restart_PHP
-    if [ -s "${zend_ext}" ]; then
+    if [ "${Opcache_Static:-}" = "y" ] || [ -s "${zend_ext}" ]; then
         Echo_Green "====== Opcache install completed ======"
         Echo_Green "Opcache installed successfully, enjoy it!"
         exit 0

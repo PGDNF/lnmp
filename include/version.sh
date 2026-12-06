@@ -31,7 +31,7 @@ LuaNginxModule='lua-nginx-module-0.10.26'
 LuaRestyCore='lua-resty-core-0.1.28'
 LuaRestyLrucache='lua-resty-lrucache-0.13'
 NgxDevelKit='ngx_devel_kit-0.3.3'
-Nginx_Ver='nginx-1.26.2'
+Nginx_Ver='nginx-1.30.8'
 NgxFancyIndex_Ver='ngx-fancyindex-0.5.2'
 if [ "${DBSelect}" = "1" ]; then
     Mysql_Ver='mysql-5.1.73'
@@ -44,7 +44,7 @@ elif [ "${DBSelect}" = "4" ]; then
 elif [ "${DBSelect}" = "5" ]; then
     Mysql_Ver='mysql-8.0.39'
 elif [ "${DBSelect}" = "6" ]; then
-    Mysql_Ver='mysql-8.4.2'
+    Mysql_Ver='mysql-8.4.13'
 elif [ "${DBSelect}" = "7" ]; then
     Mariadb_Ver='mariadb-5.5.68'
 elif [ "${DBSelect}" = "8" ]; then
@@ -84,13 +84,15 @@ elif [ "${PHPSelect}" = "13" ]; then
     Php_Ver='php-8.2.23'
 elif [ "${PHPSelect}" = "14" ]; then
     Php_Ver='php-8.3.11'
+elif [ "${PHPSelect}" = "15" ]; then
+    Php_Ver='php-8.5.13'
 fi
 if [[ "${PHPSelect}" =~ ^[123]$ ]]; then
     PhpMyAdmin_Ver='phpMyAdmin-4.0.10.20-all-languages'
 elif [[ "${PHPSelect}" =~ ^[456]$ ]]; then
     PhpMyAdmin_Ver='phpMyAdmin-4.9.11-all-languages'
 else
-    PhpMyAdmin_Ver='phpMyAdmin-5.2.1-all-languages'
+    PhpMyAdmin_Ver='phpMyAdmin-5.2.3-all-languages'
 fi
 APR_Ver='apr-1.7.4'
 APR_Util_Ver='apr-util-1.6.3'

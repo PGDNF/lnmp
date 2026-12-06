@@ -755,11 +755,32 @@ Download_Files()
 {
     local URL=$1
     local FileName=$2
+    local SHA256=$3
+
     if [ -s "${FileName}" ]; then
         echo "${FileName} [found]"
     else
         echo "Notice: ${FileName} not found!!!download now..."
-        wget -c --progress=dot -e dotbytes=20M --prefer-family=IPv4 --no-check-certificate ${URL}
+        wget -c --progress=dot -e dotbytes=20M --prefer-family=IPv4 ${URL}
+    fi
+
+    if [ ! -s "${FileName}" ]; then
+        echo "Error: download failed: ${URL}"
+        exit 1
+    fi
+
+    # 传入第三个参数时强制校验 SHA256，避免镜像/中间人篡改安装包
+    if [ -n "${SHA256}" ]; then
+        local Actual_SHA256
+        Actual_SHA256=$(sha256sum "${FileName}" | awk '{print $1}')
+        if [ "${Actual_SHA256}" != "${SHA256}" ]; then
+            echo "Error: SHA256 mismatch for ${FileName}"
+            echo "  expected: ${SHA256}"
+            echo "  actual:   ${Actual_SHA256}"
+            rm -f "${FileName}"
+            exit 1
+        fi
+        echo "${FileName} [sha256 verified]"
     fi
 }
 

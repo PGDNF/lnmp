@@ -690,6 +690,7 @@ Install_Jemalloc()
 {
     Echo_Blue "[+] Installing ${Jemalloc_Ver}"
     cd ${cur_dir}/src
+    Download_Files https://github.com/jemalloc/jemalloc/releases/download/${Jemalloc_Ver#jemalloc-}/${Jemalloc_Ver}.tar.bz2 ${Jemalloc_Ver}.tar.bz2 ${Jemalloc_SHA256}
     Tar_Cd ${Jemalloc_Ver}.tar.bz2 ${Jemalloc_Ver}
     ./configure
     Make_Install
@@ -702,13 +703,16 @@ Install_Jemalloc()
 Install_TCMalloc()
 {
     Echo_Blue "[+] Installing ${TCMalloc_Ver}"
+    cd ${cur_dir}/src
     if [ "${Is_64bit}" = "y" ]; then
+        Download_Files https://download.savannah.gnu.org/releases/libunwind/${Libunwind_Ver}.tar.gz ${Libunwind_Ver}.tar.gz ${Libunwind_SHA256}
         Tar_Cd ${Libunwind_Ver}.tar.gz ${Libunwind_Ver}
         CFLAGS=-fPIC ./configure
         make CFLAGS=-fPIC
         make CFLAGS=-fPIC install
         rm -rf ${cur_dir}/src/${Libunwind_Ver}
     fi
+    Download_Files https://github.com/gperftools/gperftools/releases/download/${TCMalloc_Ver}/${TCMalloc_Ver}.tar.gz ${TCMalloc_Ver}.tar.gz ${TCMalloc_SHA256}
     Tar_Cd ${TCMalloc_Ver}.tar.gz ${TCMalloc_Ver}
     if [ "${Is_64bit}" = "y" ]; then
         ./configure
@@ -727,7 +731,7 @@ Install_Icu4c()
     if command -v icu-config >/dev/null 2>&1 && icu-config --version | grep -Eq "^3."; then
         Echo_Blue "[+] Installing ${Libicu4c_Ver}"
         cd ${cur_dir}/src
-        Download_Files https://fra.de.distfiles.macports.org/icu/${Libicu4c_Ver}-src.tgz ${Libicu4c_Ver}-src.tgz
+        Download_Files https://github.com/unicode-org/icu/releases/download/release-58-3/${Libicu4c_Ver}-src.tgz ${Libicu4c_Ver}-src.tgz ${Libicu4c58_SHA256}
         Tar_Cd ${Libicu4c_Ver}-src.tgz icu/source
         ./configure --prefix=/usr
         if [ ! -s /usr/include/xlocale.h ]; then
@@ -742,10 +746,10 @@ Install_Icu4c()
 Install_Icu60()
 {
     if [ ! -s /usr/local/icu/bin/icu-config ]; then
-        Echo_Blue "[+] Installing icu4c-60_3..."
+        Echo_Blue "[+] Installing ${Icu60_Ver}..."
         cd ${cur_dir}/src
-        Download_Files https://fra.de.distfiles.macports.org/icu/icu4c-60_3-src.tgz icu4c-60_3-src.tgz
-        Tar_Cd icu4c-60_3-src.tgz icu/source
+        Download_Files https://github.com/unicode-org/icu/releases/download/release-60-3/${Icu60_Ver}-src.tgz ${Icu60_Ver}-src.tgz ${Icu60_SHA256}
+        Tar_Cd ${Icu60_Ver}-src.tgz icu/source
         ./configure --prefix=/usr/local/icu
         Make_Install
         cd ${cur_dir}/src/
@@ -861,7 +865,7 @@ Install_Libzip()
         if [ ! -s /usr/local/lib/libzip.so ]; then
             Echo_Blue "[+] Installing ${Libzip_Ver}"
             cd ${cur_dir}/src
-            Download_Files https://libzip.org/download/${Libzip_Ver}.tar.xz ${Libzip_Ver}.tar.xz
+            Download_Files https://libzip.org/download/${Libzip_Ver}.tar.xz ${Libzip_Ver}.tar.xz ${Libzip_SHA256}
             Tar_Cd ${Libzip_Ver}.tar.xz ${Libzip_Ver}
             ./configure
             Make_Install

@@ -13,6 +13,25 @@ LNMP一键安装包是一个用Linux Shell编写的可以为CentOS/RHEL/Fedora/D
 * Nginx Lua以及Zend无法在线获取，可以在release下载自带lua以及zend的包安装。
 * 虽然并没有修改脚本的逻辑，但是使用祛毒版请不要去 https://bbs.vpser.net/forum-25-1.html 反馈。
 
+## 本仓库（PGDNF fork）的安全加固
+
+* 移除仓库内置的预置源码包（jemalloc / gperftools / libunwind / ICU / libzip）以及 `p.tar.gz` 探针包，改为安装时从**官方地址**下载
+* 恢复所有下载的 TLS 证书校验（去掉 `--no-check-certificate`）
+* `Download_Files` 支持并强制校验 SHA256：内置替代包与 libzip 使用固定哈希，校验失败立即终止安装
+* 说明：Nginx / PHP / MySQL 等主程序支持任意版本升级，未在脚本内写死哈希；这些包均从官方 HTTPS 下载，已恢复证书校验。需要更强保证时，可在对应 `Download_Files` 调用处追加 SHA256 参数
+* Composer 改用官方安装器，并校验 `installer.sig` 的 SHA384，不再从第三方镜像直接下载 phar
+* 不再向默认站点部署 `phpinfo.php` / `p.php` 探针，减少信息泄露与探测面
+* CentOS 8 vault 仓库启用 GPG 校验（`gpgcheck=1`）
+* 适配 Laravel 项目：默认开启 `fileinfo`；PHP 8 编译加入 `pdo_sqlite`（用于采集器 db3 导入）；`disable_functions` 放开 `proc_open` / `proc_get_status`，保证 `artisan schedule:run` 能拉起子进程；GD 默认包含 WebP
+
+## 部署 Laravel 项目的配置要点
+
+* 站点根目录必须指向项目的 `public/`，并添加 `try_files $uri $uri/ /index.php?$query_string;`
+* 增加计划任务：`* * * * * cd /home/wwwroot/项目目录 && /usr/local/php/bin/php artisan schedule:run`
+* 目录权限：`chown -R www:www storage bootstrap/cache public/uploads`
+* 安装完成后删除或改名默认站点目录中的 `phpmyadmin`，不要把正式域名指向 `/home/wwwroot/default`
+* 自检：`php -m | grep -Ei 'fileinfo|pdo_sqlite|pdo_mysql|gd'`、`php -r 'var_dump(gd_info()["WebP Support"]);'`
+
 ## LNMP一键安装包有哪些功能？
 
 支持自定义Nginx、PHP编译参数及网站和数据库目录、支持生成Let's Ecrypt/ZeroSSL/BuyPass免费SSL证书、支持无人值守、LNMP模式支持多PHP版本、支持单独安装Nginx/MySQL/MariaDB/Pureftpd服务器，同时提供一些实用的辅助工具如：虚拟主机管理、FTP用户管理、Nginx、MySQL/MariaDB、PHP的升级、常见PHP模块exif、fileinfo、ldap、bz2、sodium、imap和swoole的一键安装、常用缓存组件Redis/Xcache等的安装、重置MySQL root密码、502自动重启、日志切割、SSH防护DenyHosts/Fail2Ban、备份等许多实用脚本。
@@ -26,7 +45,7 @@ LNMP一键安装包是一个用Linux Shell编写的可以为CentOS/RHEL/Fedora/D
 
 安装前确认已经安装git命令，如提示git: command not found ，使用`yum install git` 或 `apt-get install git` 命令安装。
 为防止掉线等情况，建议使用screen，可以先执行：screen -S lnmp 命令后，再执行LNMP安装命令：
-`git clone https://github.com/aircross/lnmp.git && cd lnmp && ./install.sh {lnmp|lnmpa|lamp}`
+`git clone https://github.com/PGDNF/lnmp.git && cd lnmp && ./install.sh {lnmp|lnmpa|lamp}`
 或者从release里下载lnmp-lua-zend.tar.gz
 `tar -xzf lnmp-lua-zend.tar.gz && cd lnmp && ./install.sh {lnmp|lnmpa|lamp}`
 

@@ -1464,13 +1464,16 @@ Creat_PHP_Tools()
         PhpMyAdmin_Ver_Short=$(echo ${PhpMyAdmin_Ver} | cut -d- -f2)
         Download_Files https://files.phpmyadmin.net/phpMyAdmin/${PhpMyAdmin_Ver_Short}/${PhpMyAdmin_Ver}.tar.xz ${PhpMyAdmin_Ver}.tar.xz
     fi
+    # 随机目录名，避免被扫描器直接命中 /phpmyadmin
+    PhpMyAdmin_Dir="${Default_Website_Dir}/pmadmin_$(openssl rand -hex 4)"
     [[ -d ${Default_Website_Dir}/phpmyadmin ]] && rm -rf ${Default_Website_Dir}/phpmyadmin
     tar Jxf ${PhpMyAdmin_Ver}.tar.xz
-    mv ${PhpMyAdmin_Ver} ${Default_Website_Dir}/phpmyadmin
-    \cp ${cur_dir}/conf/config.inc.php ${Default_Website_Dir}/phpmyadmin/config.inc.php
-    # sed -i 's/LNMPME/LNMP.me_'`date +%s%N | head -c 13`'_VPS.la/g' ${Default_Website_Dir}/phpmyadmin/config.inc.php
-    mkdir ${Default_Website_Dir}/phpmyadmin/{upload,save}
-    chmod 755 -R ${Default_Website_Dir}/phpmyadmin/
-    chown www:www -R ${Default_Website_Dir}/phpmyadmin/
-    echo "============================phpMyAdmin install completed======================="
+    mv ${PhpMyAdmin_Ver} ${PhpMyAdmin_Dir}
+    \cp ${cur_dir}/conf/config.inc.php ${PhpMyAdmin_Dir}/config.inc.php
+    mkdir ${PhpMyAdmin_Dir}/{upload,save}
+    chmod 755 -R ${PhpMyAdmin_Dir}
+    chown www:www -R ${PhpMyAdmin_Dir}
+    printf '%s\n' "${PhpMyAdmin_Dir}" > /root/.lnmp-phpmyadmin-path
+    echo "phpMyAdmin path: ${PhpMyAdmin_Dir}"
+    echo "=======================phpMyAdmin install completed======================="
 }

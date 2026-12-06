@@ -33,14 +33,19 @@ Upgrade_phpMyAdmin()
     fi
     echo "============================check files=================================="
     echo "Backup old phpMyAdmin..."
-    mv ${Default_Website_Dir}/phpmyadmin ${Default_Website_Dir}/phpmyadmin${Upgrade_Date}
+    PhpMyAdmin_Dir=$(cat /root/.lnmp-phpmyadmin-path 2>/dev/null)
+    [ -z "${PhpMyAdmin_Dir}" ] && PhpMyAdmin_Dir="${Default_Website_Dir}/phpmyadmin"
+    if [ -d "${PhpMyAdmin_Dir}" ]; then
+        mv ${PhpMyAdmin_Dir} ${PhpMyAdmin_Dir}${Upgrade_Date}
+    fi
     echo "Uncompress phpMyAdmin-${phpMyAdmin_Version}-all-languages.tar.xz ..."
     tar Jxf phpMyAdmin-${phpMyAdmin_Version}-all-languages.tar.xz
-    mv phpMyAdmin-${phpMyAdmin_Version}-all-languages ${Default_Website_Dir}/phpmyadmin
-    \cp ${cur_dir}/conf/config.inc.php ${Default_Website_Dir}/phpmyadmin/config.inc.php
-    # sed -i 's/LNMPME/LNMP.me_'`date +%s%N | head -c 13`'_VPS.la/g' ${Default_Website_Dir}/phpmyadmin/config.inc.php
-    mkdir ${Default_Website_Dir}/phpmyadmin/{upload,save}
-    chmod 755 -R ${Default_Website_Dir}/phpmyadmin/
-    chown www:www -R ${Default_Website_Dir}/phpmyadmin/
+    mv phpMyAdmin-${phpMyAdmin_Version}-all-languages ${PhpMyAdmin_Dir}
+    \cp ${cur_dir}/conf/config.inc.php ${PhpMyAdmin_Dir}/config.inc.php
+    # sed -i 's/LNMPME/LNMP.me_'`date +%s%N | head -c 13`'_VPS.la/g' ${PhpMyAdmin_Dir}/config.inc.php
+    mkdir ${PhpMyAdmin_Dir}/{upload,save}
+    chmod 755 -R ${PhpMyAdmin_Dir}/
+    chown www:www -R ${PhpMyAdmin_Dir}/
+    printf '%s\n' "${PhpMyAdmin_Dir}" > /root/.lnmp-phpmyadmin-path
     Echo_Green "======== upgrade phpMyAdmin completed ======"
 }

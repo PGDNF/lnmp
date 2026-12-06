@@ -1449,11 +1449,21 @@ Creat_PHP_Tools()
     \cp ${cur_dir}/conf/index.html ${Default_Website_Dir}/index.html
     \cp ${cur_dir}/conf/lnmp.gif ${Default_Website_Dir}/lnmp.gif
 
+    # 权限兜底：站点文件统一归 www，保证 nginx worker 可读
+    chown -R www:www ${Default_Website_Dir}
+    chmod -R u+rwX,go+rX ${Default_Website_Dir}
+
     if [ ${PHPSelect} -ge 4 ]; then
         echo "Copy Opcache Control Panel..."
         \cp ${cur_dir}/conf/ocp.php ${Default_Website_Dir}/ocp.php
     fi
     echo "============================Install PHPMyAdmin================================="
+    # 必须在 src 目录解压，否则 cwd 为 ${cur_dir} 时会报 Cannot open
+    cd ${cur_dir}/src
+    if [ ! -s "${PhpMyAdmin_Ver}.tar.xz" ]; then
+        PhpMyAdmin_Ver_Short=$(echo ${PhpMyAdmin_Ver} | cut -d- -f2)
+        Download_Files https://files.phpmyadmin.net/phpMyAdmin/${PhpMyAdmin_Ver_Short}/${PhpMyAdmin_Ver}.tar.xz ${PhpMyAdmin_Ver}.tar.xz
+    fi
     [[ -d ${Default_Website_Dir}/phpmyadmin ]] && rm -rf ${Default_Website_Dir}/phpmyadmin
     tar Jxf ${PhpMyAdmin_Ver}.tar.xz
     mv ${PhpMyAdmin_Ver} ${Default_Website_Dir}/phpmyadmin
